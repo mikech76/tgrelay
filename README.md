@@ -129,8 +129,8 @@ Cheap option used by the author (referral link — the price for you does not ch
 
 - **ProxyMania** — <https://proxymania.me/?r=58869>
 - promo code: `USER-4eef3a9758c7dc2a` — **5% off**
-- in the catalog choose: type **HTTP**, **shared IPv4**, any country, minimal term
-- price: about **39 RUB** per proxy
+- in the catalog choose: type **HTTP**, **shared IPv4**, country **USA**
+- price: about **39 RUB** per proxy (this price is USA-only)
 
 After payment you get host, port, login and password. In the app it becomes one line:
 
