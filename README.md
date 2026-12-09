@@ -127,7 +127,7 @@ with or without a username/password. Put it in the config as `user:pass@host:por
 
 Cheap option used by the author (referral link — the price for you does not change):
 
-- **ProxyMania** — <https://proxymania.me/?r=58869>
+- **ProxyMania** — <https://proxymania.world/?r=58869>
 - promo code: `USER-4eef3a9758c7dc2a` — **5% off**
 - in the catalog choose: type **HTTP**, **shared IPv4**, country **USA**
 - price: about **39 RUB** per proxy (this price is USA-only)
