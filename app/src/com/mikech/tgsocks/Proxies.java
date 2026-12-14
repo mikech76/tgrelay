@@ -107,7 +107,95 @@ public final class Proxies {
         return 8080;
     }
 
+    /**
+     * Приводит введённый текст к виду user:pass@host:port:
+     * убирает BOM, \r, пробелы по краям и внутри строки, лишние пустые
+     * строки, префикс PROXY= (если скопировали из tgrelay.txt).
+     * Комментарии, начинающиеся с #, сохраняются.
+     */
+    public static String normalize(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String text = raw.replace("\uFEFF", "")
+                .replace("\r\n", "\n")
+                .replace('\r', '\n');
+        StringBuilder out = new StringBuilder();
+        for (String line : text.split("\n", -1)) {
+            String item = line.trim();
+            if (item.isEmpty()) {
+                continue;
+            }
+            if (item.startsWith("#")) {
+                out.append(item).append('\n');
+                continue;
+            }
+            item = stripComment(item).trim();
+            if (item.regionMatches(true, 0, "PROXY=", 0, 6)) {
+                item = item.substring(6).trim();
+            } else if (item.regionMatches(true, 0, "PROXIES=", 0, 8)) {
+                item = item.substring(8).trim();
+            }
+            item = item.replaceAll("\\s+", "");
+            if (!item.isEmpty()) {
+                out.append(item).append('\n');
+            }
+        }
+        return out.toString().trim();
+    }
+
+    /**
+     * 0 — всё в порядке, -1 — нет ни одной строки, N — номер плохой строки.
+     */
+    public static int firstProblemLine(String raw) {
+        String text = normalize(raw);
+        if (text.isEmpty()) {
+            return -1;
+        }
+        String[] lines = text.split("\n");
+        int valid = 0;
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i].trim();
+            if (line.isEmpty() || line.startsWith("#")) {
+                continue;
+            }
+            if (parse(line).isEmpty()) {
+                return i + 1;
+            }
+            valid++;
+        }
+        return valid == 0 ? -1 : 0;
+    }
+
+    private static boolean validHost(String host) {
+        if (host.isEmpty() || host.length() > 253) {
+            return false;
+        }
+        if (host.indexOf(':') >= 0) {
+            return true;                       // IPv6
+        }
+        if (host.matches("[0-9.]+")) {
+            String[] parts = host.split("\\.");
+            if (parts.length != 4) {
+                return false;
+            }
+            for (String part : parts) {
+                try {
+                    int n = Integer.parseInt(part);
+                    if (n < 0 || n > 255) {
+                        return false;
+                    }
+                } catch (NumberFormatException e) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return host.matches("[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?");
+    }
+
     public static List<P> parse(String raw) {
+        raw = normalize(raw);
         List<P> out = new ArrayList<>();
         if (raw == null) {
             return out;
@@ -170,7 +258,7 @@ public final class Proxies {
                     continue;
                 }
             }
-            if (host.isEmpty() || port <= 0 || port > 65535) {
+            if (host.isEmpty() || !validHost(host) || port <= 0 || port > 65535) {
                 continue;
             }
 

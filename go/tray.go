@@ -13,17 +13,17 @@ import (
 	"unsafe"
 )
 
-const (
-)
+const ()
 
 type tray struct {
-	hwnd   uintptr
-	nid    notifyIconData
-	app    *App
-	state  string
-	menu   uintptr
-	ids    map[uint32]func()
-	nextID uint32
+	hwnd    uintptr
+	nid     notifyIconData
+	app     *App
+	state   string
+	lastTip string
+	menu    uintptr
+	ids     map[uint32]func()
+	nextID  uint32
 }
 
 var activeTray *tray
@@ -71,7 +71,7 @@ func (t *tray) init() {
 		uCallbackMessage: wmApp + 1,
 		hIcon:            trayIcon("starting"),
 	}
-	copyTip(&t.nid.szTip, tr("tray_tip", version))
+	copyTip(&t.nid.szTip, t.tipText())
 	pShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&t.nid)))
 
 	pSetTimer.Call(hwnd, 1, 1000, 0)
@@ -151,7 +151,8 @@ func (t *tray) reAdd() {
 	}
 	t.nid.uFlags = nifMessage | nifIcon | nifTip
 	t.nid.hIcon = trayIcon(t.state)
-	copyTip(&t.nid.szTip, tr("tray_tip", version))
+	t.lastTip = t.tipText()
+	copyTip(&t.nid.szTip, t.lastTip)
 	pShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&t.nid)))
 }
 
@@ -162,6 +163,7 @@ func (t *tray) requestClose() bool {
 }
 
 func (t *tray) updateIcon() {
+	t.updateTip()
 	state := t.app.Stats.state(t.app.Pool)
 	if state == t.state {
 		return
@@ -169,6 +171,33 @@ func (t *tray) updateIcon() {
 	t.state = state
 	t.nid.uFlags = nifIcon
 	t.nid.hIcon = trayIcon(state)
+	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&t.nid)))
+}
+
+// tipText — всплывающая подсказка: протоколы, пул, соединения и скорость.
+func (t *tray) tipText() string {
+	snap := t.app.Stats.Snapshot()
+	var poolLine string
+	if t.app.Pool.Direct() {
+		poolLine = fmt.Sprintf(tr("direct_mode"), snap.Conns)
+	} else {
+		alive, total := t.app.Pool.Stats()
+		poolLine = fmt.Sprintf(tr("proxies"), alive, total, snap.Conns)
+	}
+	speed := fmt.Sprintf(tr("speed"), human(snap.DownRate), human(snap.UpRate))
+	return fmt.Sprintf("tgrelay %s\n%s\n%s\n%s",
+		version, t.protocolLine(), poolLine, speed)
+}
+
+// updateTip обновляет подсказку раз в секунду, если она изменилась.
+func (t *tray) updateTip() {
+	tip := t.tipText()
+	if tip == t.lastTip {
+		return
+	}
+	t.lastTip = tip
+	copyTip(&t.nid.szTip, tip)
+	t.nid.uFlags = nifTip
 	pShellNotifyIconW.Call(nimModify, uintptr(unsafe.Pointer(&t.nid)))
 }
 

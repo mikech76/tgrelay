@@ -20,6 +20,10 @@
     <string name="battery_fail">Не удалось открыть настройки</string>
     <string name="tg_not_found">Telegram не найден</string>
     <string name="tg_added">В Telegram нажмите «Включить»</string>
+    <string name="err_title">Проверьте список прокси</string>
+    <string name="err_empty">Список прокси пуст. Добавьте хотя бы одну строку вида user:pass@host:port.</string>
+    <string name="err_line_format">Строка %1$d: неверный формат. Нужно user:pass@host:port (схема http:// или socks5:// — по желанию).</string>
+    <string name="err_start">Не удалось запустить прокси: %1$s</string>
 
     <string name="notif_off">Прокси выключен</string>
     <string name="notif_on">Прокси включён</string>

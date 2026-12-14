@@ -20,6 +20,10 @@
     <string name="battery_fail">Cannot open settings</string>
     <string name="tg_not_found">Telegram not found</string>
     <string name="tg_added">Tap Enable in Telegram</string>
+    <string name="err_title">Check the proxy list</string>
+    <string name="err_empty">The proxy list is empty. Add at least one line like user:pass@host:port.</string>
+    <string name="err_line_format">Line %1$d: invalid format. Use user:pass@host:port (scheme http:// or socks5:// is optional).</string>
+    <string name="err_start">Could not start the proxy: %1$s</string>
 
     <string name="notif_off">Proxy is off</string>
     <string name="notif_on">Proxy is on</string>

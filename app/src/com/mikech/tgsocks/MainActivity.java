@@ -1,6 +1,7 @@
 package com.mikech.tgsocks;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -85,8 +86,18 @@ public class MainActivity extends Activity {
         Button save = new Button(this);
         save.setText(R.string.btn_save);
         save.setOnClickListener(v -> {
-            sp.edit().putString("proxies", proxies.getText().toString().trim()).apply();
-            Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+            String cleaned = Proxies.normalize(proxies.getText().toString());
+            proxies.setText(cleaned);
+            sp.edit().putString("proxies", cleaned).apply();
+
+            int problem = Proxies.firstProblemLine(cleaned);
+            if (problem == -1) {
+                showError(getString(R.string.err_empty));
+            } else if (problem > 0) {
+                showError(getString(R.string.err_line_format, problem));
+            } else {
+                Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
+            }
         });
         root.addView(save);
 
@@ -128,7 +139,12 @@ public class MainActivity extends Activity {
     private void updateUi() {
         boolean on = ProxyService.isRunning();
         if (!on) {
-            status.setText(R.string.status_off);
+            String err = ProxyService.lastError();
+            if (err == null || err.isEmpty()) {
+                status.setText(R.string.status_off);
+            } else {
+                status.setText(getString(R.string.status_off) + NL + err);
+            }
             toggle.setText(R.string.btn_start);
             return;
         }
@@ -157,14 +173,41 @@ public class MainActivity extends Activity {
         if (ProxyService.isRunning()) {
             i.setAction(ProxyService.ACTION_STOP);
             startService(i);
-        } else if (Build.VERSION.SDK_INT >= 26) {
-            startForegroundService(i);
         } else {
-            startService(i);
+            String raw = Proxies.normalize(proxies.getText().toString());
+            proxies.setText(raw);
+            sp.edit().putString("proxies", raw).apply();
+            int problem = Proxies.firstProblemLine(raw);
+            if (problem == -1) {
+                showError(getString(R.string.err_empty));
+                return;
+            }
+            if (problem > 0) {
+                showError(getString(R.string.err_line_format, problem));
+                return;
+            }
+            try {
+                if (Build.VERSION.SDK_INT >= 26) {
+                    startForegroundService(i);
+                } else {
+                    startService(i);
+                }
+            } catch (Exception e) {
+                showError(getString(R.string.err_start, e.getMessage()));
+                return;
+            }
         }
         status.postDelayed(this::updateUi, 500);
         status.postDelayed(this::updateUi, 3000);
         status.postDelayed(this::updateUi, 8000);
+    }
+
+    private void showError(String text) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.err_title)
+                .setMessage(text)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void openTelegram() {

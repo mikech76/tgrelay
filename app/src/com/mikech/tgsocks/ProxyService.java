@@ -25,6 +25,7 @@ public class ProxyService extends Service {
 
     private static volatile boolean running = false;
     private static volatile Socks5Server instance;
+    private static volatile String lastError = "";
 
     private Socks5Server server;
     private volatile boolean statsRun = false;
@@ -36,6 +37,10 @@ public class ProxyService extends Service {
 
     public static Socks5Server instance() {
         return instance;
+    }
+
+    public static String lastError() {
+        return lastError;
     }
 
     @Override
@@ -73,11 +78,26 @@ public class ProxyService extends Service {
 
     private void startServer() {
         SharedPreferences sp = getSharedPreferences("cfg", MODE_PRIVATE);
-        String raw = sp.getString("proxies", Proxies.readAsset(this));
+        String raw = Proxies.normalize(sp.getString("proxies", Proxies.readAsset(this)));
+
+        int problem = Proxies.firstProblemLine(raw);
+        if (problem != 0) {
+            lastError = problem == -1
+                    ? getString(R.string.err_empty)
+                    : getString(R.string.err_line_format, problem);
+            running = false;
+            server = null;
+            instance = null;
+            notifyText(lastError);
+            return;
+        }
+
+        sp.edit().putString("proxies", raw).apply();
         server = new Socks5Server(PORT, Proxies.parse(raw), msg -> { });
         try {
             server.start();
             running = true;
+            lastError = "";
             instance = server;
             statsRun = true;
             statsThread = new Thread(this::statsLoop, "stats");
@@ -85,9 +105,10 @@ public class ProxyService extends Service {
             statsThread.start();
         } catch (Exception e) {
             running = false;
+            lastError = getString(R.string.err_start, e.getMessage());
             server = null;
             instance = null;
-            notifyText(getString(R.string.notif_error) + ": " + e.getMessage());
+            notifyText(lastError);
         }
     }
 
@@ -121,6 +142,7 @@ public class ProxyService extends Service {
         }
         running = false;
         instance = null;
+        lastError = "";
         if (Build.VERSION.SDK_INT >= 24) {
             stopForeground(STOP_FOREGROUND_REMOVE);
         } else {
