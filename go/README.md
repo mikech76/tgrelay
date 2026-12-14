@@ -148,7 +148,6 @@ plane. The plane colour is the current state:
 | Plane | Meaning |
 |---|---|
 | green | everything works, proxies are alive |
-| blue | traffic is flowing right now |
 | yellow | starting, proxies are being checked |
 | red | no proxy is reachable |
 | grey | not running |

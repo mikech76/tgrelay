@@ -114,10 +114,6 @@ func (s *Stats) Snapshot() snapshot {
 }
 
 func (s *Stats) state(pool *Pool) string {
-	snap := s.Snapshot()
-	if snap.UpRate+snap.DownRate > 1024 {
-		return "traffic"
-	}
 	if pool != nil {
 		alive, total := pool.Stats()
 		if total > 0 && alive == 0 {
