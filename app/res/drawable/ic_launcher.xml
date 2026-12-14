@@ -20,19 +20,11 @@
         android:strokeWidth="4.4"
         android:strokeLineCap="round" />
 
-    <!-- самолётик -->
+    <!-- самолётик: цвет = статус, без отдельной точки -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M22,61 L86,38 L58,82 L51,66 Z" />
+        android:fillColor="#1FCB6B"
+        android:pathData="M20,61 L89,36 L59,84 L51,67 Z" />
     <path
-        android:fillColor="#BEE2FF"
-        android:pathData="M51,66 L58,82 L47,72 Z" />
-
-    <!-- точка статуса (зелёная по умолчанию) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M82,86 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" />
-    <path
-        android:fillColor="#2ECC71"
-        android:pathData="M82,86 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" />
+        android:fillColor="#7EE3A9"
+        android:pathData="M51,67 L59,84 L46,73 Z" />
 </vector>

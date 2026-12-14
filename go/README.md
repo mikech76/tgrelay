@@ -140,15 +140,15 @@ A ready systemd unit is in the previous section; only `ExecStart` has to point
 to the binary. The Linux build is headless on purpose: it prints the links and
 runs in the foreground, so systemd (or any supervisor) owns the process.
 
-### Status dot
+### Status colour
 
 The tray icon (and the Android app icon) is a dark blue tile with a neon paper
-plane and a dot in the corner. The dot colour is the current state:
+plane. The plane colour is the current state:
 
-| Dot | Meaning |
+| Plane | Meaning |
 |---|---|
 | green | everything works, proxies are alive |
-| cyan | traffic is flowing right now |
+| blue | traffic is flowing right now |
 | yellow | starting, proxies are being checked |
 | red | no proxy is reachable |
 | grey | not running |
