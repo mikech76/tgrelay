@@ -32,8 +32,8 @@ echo "== aapt2 link =="
   --java build/gen \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 2 \
-  --version-name 1.1
+  --version-code 162 \
+  --version-name 1.6.2
 
 echo "== javac =="
 javac -source 8 -target 8 -Xlint:-options \
